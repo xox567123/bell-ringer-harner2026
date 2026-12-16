@@ -1,8 +1,23 @@
 <bodytype: html>
-<button onclick="sendbellringer()">Answer Bellringer</button>
+
+  <button onclick="sendbellringer()">Answer Bellringer</button>
   <script>
     let bellringer = "How are you today";
+    let role = "Notset";
+    let teachercodeentry = "N/A";
+    let role = prompt("Role?)
+    if (role === "Teacher") {
+      let teachercodeentry = prompt("Teacher code?")
+      if (teachercodeentry === teachercode) {
+        button.Insert(<button onclick="setbellringer()">Set Bellringer</button>)
+      }
+    else if (role === "Student") {
+      button.insert(<button onclick="sendbellringer()">Answer Bellringer</button>)
+    }
     function sendbellringer() {
       prompt(bellringer)
+    }
+    function setbellringer() {
+      let bellringer = prompt("Type your bellringer") 
     }
   </script>
