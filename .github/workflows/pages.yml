@@ -1,0 +1,75 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Build static site
+        env:
+          SUPABASE: ${{ vars.SUPABASE }}
+        run: |
+          mkdir dist
+          cp index.html index.js dist/
+          node <<'NODE'
+          const fs = require("node:fs");
+          const input = process.env.SUPABASE?.trim();
+          if (!input) {
+            fs.writeFileSync("dist/config.js", "window.SUPABASE = null;\n");
+            console.warn("SUPABASE is not set; the site will show its setup message.");
+            process.exit(0);
+          }
+
+          let config;
+          try {
+            config = JSON.parse(input);
+          } catch {
+            throw new Error("SUPABASE must be JSON with url and anonKey properties.");
+          }
+
+          if (
+            !config ||
+            typeof config.url !== "string" ||
+            typeof config.anonKey !== "string" ||
+            config.anonKey.length === 0
+          ) {
+            throw new Error("SUPABASE must include non-empty url and anonKey properties.");
+          }
+
+          const url = new URL(config.url);
+          if (url.protocol !== "https:" || url.username || url.password) {
+            throw new Error("SUPABASE url must be an HTTPS project URL.");
+          }
+
+          const runtimeConfig = {
+            url: url.href.replace(/\/$/, ""),
+            anonKey: config.anonKey,
+          };
+          fs.writeFileSync(
+            "dist/config.js",
+            `window.SUPABASE = ${JSON.stringify(runtimeConfig)};\n`,
+          );
+          NODE
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4

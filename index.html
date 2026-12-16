@@ -1,23 +1,122 @@
-<bodytype: html>
-
-  <button onclick="sendbellringer()">Answer Bellringer</button>
-  <script>
-    let bellringer = "How are you today";
-    let role = "Notset";
-    let teachercodeentry = "N/A";
-    let role = prompt("Role?)
-    if (role === "Teacher") {
-      let teachercodeentry = prompt("Teacher code?")
-      if (teachercodeentry === teachercode) {
-        button.Insert(<button onclick="setbellringer()">Set Bellringer</button>)
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Bell Ringer</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f5f7fb;
       }
-    else if (role === "Student") {
-      button.insert(<button onclick="sendbellringer()">Answer Bellringer</button>)
-    }
-    function sendbellringer() {
-      prompt(bellringer)
-    }
-    function setbellringer() {
-      let bellringer = prompt("Type your bellringer") 
-    }
-  </script>
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        padding: clamp(1rem, 5vw, 3rem);
+        display: grid;
+        place-items: center;
+      }
+
+      main {
+        width: min(100%, 42rem);
+        padding: clamp(1.25rem, 5vw, 2.5rem);
+        background: #fff;
+        border: 1px solid #e1e6ef;
+        border-radius: 1rem;
+        box-shadow: 0 1rem 2.5rem rgb(20 35 65 / 8%);
+      }
+
+      h1 { margin: 0 0 .5rem; font-size: clamp(1.75rem, 6vw, 2.5rem); }
+      .intro, .status { color: #566176; }
+      .status { min-height: 1.5rem; margin: 1.25rem 0; }
+      .prompt {
+        min-height: 6rem;
+        margin: 1.5rem 0;
+        padding: 1.25rem;
+        display: grid;
+        align-content: center;
+        background: #f1f5ff;
+        border-radius: .75rem;
+        font-size: clamp(1.15rem, 4vw, 1.5rem);
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      form { display: grid; gap: .75rem; }
+      label { font-weight: 650; }
+      input, textarea, button {
+        width: 100%;
+        min-height: 2.75rem;
+        padding: .7rem .85rem;
+        border: 1px solid #c8d0df;
+        border-radius: .5rem;
+        font: inherit;
+      }
+
+      textarea { min-height: 6rem; resize: vertical; }
+      button {
+        border: 0;
+        background: #234fc7;
+        color: white;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      button:hover { background: #193fa7; }
+      button:focus-visible, input:focus-visible, textarea:focus-visible {
+        outline: 3px solid #91adff;
+        outline-offset: 2px;
+      }
+
+      button:disabled { cursor: not-allowed; opacity: .6; }
+      .secondary { background: #e9edf5; color: #172033; }
+      .secondary:hover { background: #dce3ef; }
+      .teacher-panel {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e1e6ef;
+      }
+
+      .teacher-panel h2 { margin: 0 0 1rem; font-size: 1.25rem; }
+      [hidden] { display: none !important; }
+    </style>
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="config.js"></script>
+    <script defer src="index.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Bell Ringer</h1>
+      <p class="intro">The latest prompt appears here for everyone, on every device.</p>
+      <p id="status" class="status" role="status" aria-live="polite">Connecting…</p>
+      <section aria-labelledby="prompt-heading">
+        <h2 id="prompt-heading">Today's prompt</h2>
+        <div id="bellringer" class="prompt">Loading bell ringer…</div>
+      </section>
+
+      <section class="teacher-panel" aria-labelledby="teacher-heading">
+        <h2 id="teacher-heading">Teacher controls</h2>
+        <form id="login-form">
+          <label for="email">Teacher email</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button id="login-button" type="submit">Teacher sign in</button>
+        </form>
+        <form id="set-form" hidden>
+          <label for="new-bellringer">Set a new bell ringer</label>
+          <textarea id="new-bellringer" name="bellringer" required maxlength="1000" placeholder="Enter the prompt for all devices"></textarea>
+          <button id="save-button" type="submit">Publish prompt</button>
+          <button id="logout-button" class="secondary" type="button">Sign out</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

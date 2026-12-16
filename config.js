@@ -1,0 +1,1 @@
+window.SUPABASE = null;
