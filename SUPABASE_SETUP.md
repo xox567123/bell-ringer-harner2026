@@ -4,8 +4,10 @@ The app stores one current bell ringer in Supabase and listens for database
 changes so updates appear on connected devices.
 
 1. Create a Supabase project and open its SQL Editor.
-2. Run `supabase-setup.sql` in the SQL Editor. Its write policy is restricted to
-   `ryan.harner@greatoaks.org`.
+2. Open `supabase-setup.sql` in the GitHub repository, copy the entire contents
+   of the file, paste that SQL into a new query in the Supabase SQL Editor, and
+   click **Run**. Do not type the filename itself into the editor. Its write
+   policy is restricted to `ryan.harner@greatoaks.org`.
 3. In Authentication settings, disable public sign-ups and create the teacher
    account. Enable email/password sign-in.
 4. In the GitHub repository, open Settings → Secrets and variables → Actions →
